@@ -1,0 +1,75 @@
+/* TexStudio — новорічний декор (сезонний шар поверх styles.css).
+   Вмикається класом html.ny, який ставить assets/js/newyear.js у вікні дат.
+   Щоб прибрати декор повністю: python3 _tools/patch_newyear.py <папка> --remove */
+:root {
+  --pine: #1C3A30;          /* сезонний фон: глибока хвоя */
+  --pine-2: #2A4C40;
+  --frost: #EFE9DF;         /* лінії орнаменту й текст на хвої, 10:1 на --pine */
+  --frost-2: #C9D6CE;       /* другорядний текст на хвої, 8:1 */
+}
+
+/* ---------- 1. Смужка-привітання над шапкою ---------- */
+.nybar { display: none; }
+.ny .nybar { display: block; background: var(--pine); color: var(--frost); font-size: .875rem; line-height: 1.35; }
+.nybar__row { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 40px; padding-inline: 44px; position: relative; text-align: center; }
+.nybar p { margin: 0; }
+.nybar__ico { width: 16px; height: 16px; flex: none; color: var(--brand); }
+.nybar__x { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r); background: transparent; color: var(--frost-2); cursor: pointer; transition: color .2s, background-color .2s; }
+.nybar__x svg { width: 16px; height: 16px; }
+.nybar__x:hover { color: #fff; background: var(--pine-2); }
+.nybar__x:focus-visible { outline-color: var(--frost); outline-offset: -3px; }
+.ny-hidebar .nybar { display: none; }
+
+/* ---------- 2. Святковий слайд ---------- */
+.slide--ny { display: none; }
+.ny .slide--ny { display: grid; background-color: var(--pine); color: #fff;
+  /* рідкий нерухомий «сніг»: дві сітки крапок зі зсувом, без анімації */
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(239, 233, 223, .22) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 70% 70%, rgba(239, 233, 223, .14) 0 1px, transparent 1.6px);
+  background-size: 74px 66px, 41px 53px;
+}
+.slide--ny p { color: var(--frost-2); }
+.slide--ny .btn--light { background: var(--frost); color: var(--pine); }
+.slide--ny .btn--light:hover { background: #fff; color: var(--pine); }
+.slide--ny .btn:focus-visible { outline-color: var(--frost); }
+.nyart { position: relative; align-self: stretch; min-height: 380px; margin-top: calc(-1 * var(--s7)); }
+.nybar__more { display: inline; }
+.nyart svg { position: absolute; inset: 0 0 auto; width: 100%; height: 100%; overflow: visible; }
+.nyart .ln { fill: none; stroke: var(--frost); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.nyart .th { fill: none; stroke: var(--frost); stroke-width: 1; opacity: .7; vector-effect: non-scaling-stroke; }
+.nyart .pk { fill: var(--brand); }
+.nyart .fr { fill: var(--frost); }
+.nyart .pn { fill: var(--pine); }
+.nyart .orn { transform-box: fill-box; transform-origin: 50% 0; }
+
+/* Одне коротке «гойдання» при завантаженні (≈3,6 с, коротше за 5 с — WCAG 2.2.2)
+   і повтор, коли курсор наводять на ілюстрацію (newyear.js). Без анімації при reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ny .nyart .orn { animation: nySway 3.6s cubic-bezier(.37, 0, .63, 1) both; }
+  .ny .nyart .orn:nth-of-type(2) { animation-delay: .15s; animation-duration: 3.2s; }
+  .ny .nyart .orn:nth-of-type(3) { animation-delay: .3s; }
+  .ny .nyart .orn:nth-of-type(4) { animation-delay: .1s; animation-duration: 3.3s; }
+  .ny .nyart .orn:nth-of-type(5) { animation-delay: .25s; }
+}
+@keyframes nySway { 0% { rotate: 0deg; } 18% { rotate: 3.2deg; } 42% { rotate: -2.2deg; } 66% { rotate: 1.1deg; } 85% { rotate: -.4deg; } 100% { rotate: 0deg; } }
+
+/* ---------- 3. Тонка гірлянда над підвалом ---------- */
+.ny .footer { position: relative; }
+.ny .footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='22' viewBox='0 0 160 22'%3E%3Cpath d='M0 1 Q40 15 80 1 Q120 15 160 1' fill='none' stroke='%23A3969B' stroke-width='1'/%3E%3Ccircle cx='40' cy='9' r='3' fill='%23F2B8B2'/%3E%3Ccircle cx='120' cy='9' r='3' fill='%231C3A30'/%3E%3C/svg%3E") repeat-x 0 0 / 160px 22px; }
+
+/* ---------- адаптив ---------- */
+/* ≤1023 слайд в одну колонку: ілюстрація під текстом, висота як у сусідніх слайдів + 40px */
+@media (max-width: 1023px) {
+  .hero .slide--ny .nyart { height: 190px; min-height: 190px; margin-top: var(--s4); }
+}
+@media (max-width: 700px) {
+  .nybar { font-size: .8125rem; }
+  .nybar__more { display: none; }
+  .nybar__row { justify-content: flex-start; padding-inline: 0 44px; text-align: left; }
+}
+@media (forced-colors: active) {
+  .nyart .pk, .nyart .fr { fill: CanvasText; }
+  .nyart .ln, .nyart .th { stroke: CanvasText; }
+}
